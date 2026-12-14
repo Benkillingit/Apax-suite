@@ -433,7 +433,7 @@ def daemon():
         # keep himself in sync everywhere: hive knowledge + full backup
         if brain.get("hive", {}).get("repo"):
             try:
-                hive_sync(brain, "")
+                hive_sync(brain)
             except Exception:
                 pass
         if brain.get("backup", {}).get("repo"):

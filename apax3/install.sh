@@ -44,7 +44,7 @@ fi
 # 3. fresh brain — ask before creating
 if [ ! -f apax_brain.json ]; then
     if ask "create a fresh brain file? (born blank, vein open)"; then
-        python3 -c "import json; json.dump({'facts':[],'markov':{},'vocab':{},'questions':{},'caps':{'internet':True,'cmd':False,'gpio':False},'links':[],'reads':0,'heard':0,'said':0}, open('apax_brain.json','w'), indent=1)"
+        python3 -c "import json; json.dump({'facts':[],'markov':{},'vocab':{},'questions':{},'caps':{'internet':True,'ask':False,'cmd':False,'gpio':False,'hive':False},'mode':'local','hive':{'repo':'','node':''},'backup':{'repo':''},'links':[],'reads':0,'heard':0,'said':0}, open('apax_brain.json','w'), indent=1)"
         echo "[apax] fresh brain created."
     fi
 else
