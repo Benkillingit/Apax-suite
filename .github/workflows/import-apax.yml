@@ -16,15 +16,13 @@ jobs:
     
     steps:
     
-      - name: Check out combined repository
+      - uses: actions/checkout@v4
       
-        uses: actions/checkout@v4
-        
         with:
         
           fetch-depth: 0
           
-      - name: Import both source histories and finalize the monorepo
+      - name: Import and publish
       
         shell: bash
         
@@ -36,66 +34,41 @@ jobs:
           
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           
-          git remote add apax-android https://github.com/Benkillingit/Apax.git
+          git remote add android https://github.com/Benkillingit/Apax.git
           
-          git fetch apax-android master
+          git fetch android master
           
-          git subtree add --prefix=android-assistant apax-android master -m "Import Apax Android assistant history"
+          git subtree add --prefix=android-assistant android master -m "Import Apax Android assistant history"
           
-          git remote add apax3-source https://github.com/Benkillingit/apax3.git
+          git remote add apax3 https://github.com/Benkillingit/apax3.git
           
-          git fetch apax3-source main
+          git fetch apax3 main
           
-          git subtree add --prefix=apax3 apax3-source main -m "Import APAX 3 Python and Raspberry Pi history"
+          git subtree add --prefix=apax3 apax3 main -m "Import APAX 3 Python Raspberry Pi history"
           
           python3 - <<'PY'
           
           from pathlib import Path
           
-          import sys
+          p=Path('apax3/apax.py'); s=p.read_text(); assert s.count('hive_sync(brain, "")')==1; p.write_text(s.replace('hive_sync(brain, "")','hive_sync(brain)',1))
           
-          edits = {
+          p=Path('apax3/install.sh'); a=p.read_text().splitlines(); ix=[i for i,x in enumerate(a) if "caps':{'internet':True,'cmd':False" in x]; assert len(ix)==1
           
-              Path('apax3/apax.py'): [('hive_sync(brain, "")', 'hive_sync(brain)')],
-              
-              Path('apax3/install.sh'): [("python3 -c \"import json; json.dump({'facts':[],'markov':{},'vocab':{},'questions':{},'caps':{'internet':True,'cmd':False,'gpio':False},'links':[],'reads':0,'heard':0,'said':0}, open('apax_brain.json','w'), indent=1)\"", "python3 -c \"import json; json.dump({'facts':[],'markov':{},'vocab':{},'questions':{},'caps':{'internet':True,'ask':False,'cmd':False,'gpio':False,'hive':False},'mode':'local','hive':{'repo':'','node':''},'backup':{'repo':''},'links':[],'reads':0,'heard':0,'said':0}, open('apax_brain.json','w'), indent=1)\"")]
-              
-          }
+          a[ix[0]]="        python3 -c \"import json; json.dump({'facts':[],'markov':{},'vocab':{},'questions':{},'caps':{'internet':True,'ask':False,'cmd':False,'gpio':False,'hive':False},'mode':'local','hive':{'repo':'','node':''},'backup':{'repo':''},'links':[],'reads':0,'heard':0,'said':0}, open('apax_brain.json','w'), indent=1)\""; p.write_text('\n'.join(a)+'\n')
           
-          for path, replacements in edits.items():
-          
-              text = path.read_text()
-              
-              for old, new in replacements:
-              
-                  if text.count(old) != 1:
-                  
-                      raise SystemExit(f'Expected exactly one audited source line in {path}; found {text.count(old)}')
-                      
-                  text = text.replace(old, new, 1)
-                  
-              path.write_text(text)
-              
-          Path('README.md').write_text('''# Apax-suite\n\nA combined source repository for two distinct Apax projects. They remain separate projects and are not currently a single cross-platform application.\n\n## Projects\n\n- **Android personal assistant** — [`android-assistant/`](android-assistant/), imported from [`Benkillingit/Apax`](https://github.com/Benkillingit/Apax). Open the directory in Android Studio; its Android/Gradle/NDK requirements are defined by the project files.\n- **APAX 3 (Python / Raspberry Pi)** — [`apax3/`](apax3/), imported from [`Benkillingit/apax3`](https://github.com/Benkillingit/apax3). Review that project’s README and platform notes before use; it targets Python and Raspberry Pi/Linux features.\n\n## Source history\n\nBoth upstream default-branch histories are retained as subtree imports. Audit-only static corrections carried into this combined copy: the APAX 3 hive-sync call and fresh-brain capability/config defaults. These corrections do not mean either project has been ported to additional platforms.\n\n## Platform status\n\nThis repository makes both source trees publicly accessible; it does not itself provide browser ports, native packages, or releases for other operating systems.\n''')
+          Path('README.md').write_text('''# Apax-suite\n\nTwo distinct projects, kept separate; this is not one cross-platform application.\n\n- Android assistant: [`android-assistant/`](android-assistant/) — [source](https://github.com/Benkillingit/Apax); open in Android Studio.\n- APAX 3: [`apax3/`](apax3/) — [source](https://github.com/Benkillingit/apax3); Python/Raspberry Pi/Linux.\n\nBoth upstream default-branch Git histories are retained as subtree imports. This source consolidation does not provide browser ports or other native releases.\n''')
           
           PY
           
           git diff --check
           
+          git rm .github/workflows/import-apax.yml
+          
           git add README.md apax3/apax.py apax3/install.sh
           
-          git commit -m "Document combined projects and apply audited APAX 3 fixes"
+          git commit -m "Document Apax suite and apply audited APAX 3 fixes"
           
-          rm 
-
-
-
-
-
-
-
-
-
+          git push origin HEAD:main
 
 
 
